@@ -84,6 +84,45 @@
   network(document.getElementById('net2'), 20000);
 
 
+  // Estado global compartilhado de cenários e recomendações com persistência
+  var AppState = (function () {
+    var STORAGE_KEY = 'neoflip_selected_scenario_v1';
+    var state = {
+      scenarios: [],     // array de textos descritivos das opções marcadas
+      recommendations: [] // array de nomes das soluções recomendadas
+    };
+
+    function load() {
+      try {
+        var saved = sessionStorage.getItem(STORAGE_KEY);
+        if (saved) {
+          var parsed = JSON.parse(saved);
+          if (parsed && Array.isArray(parsed.scenarios)) state.scenarios = parsed.scenarios;
+          if (parsed && Array.isArray(parsed.recommendations)) state.recommendations = parsed.recommendations;
+        }
+      } catch (e) { /* sessionStorage indisponível */ }
+      return state;
+    }
+
+    function save(scenarios, recommendations) {
+      state.scenarios = scenarios || [];
+      state.recommendations = recommendations || [];
+      try {
+        sessionStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch (e) {}
+    }
+
+    function get() {
+      return state;
+    }
+
+    return {
+      load: load,
+      save: save,
+      get: get
+    };
+  })();
+
   // seletor de necessidade
   (function () {
     var names = {
@@ -97,20 +136,68 @@
     };
     var boxes = document.querySelectorAll('.opts input'), list = document.getElementById('resList'), empty = document.getElementById('resEmpty'), cta = document.getElementById('resCta');
     if (!boxes.length) return;
+
     function update() {
       var score = {};
-      boxes.forEach(function (b) { if (b.checked) b.value.split(',').forEach(function (k) { score[k] = (score[k] || 0) + 1; }); });
+      var selectedScenarios = [];
+      boxes.forEach(function (b) {
+        if (b.checked) {
+          var labelEl = b.parentElement ? b.parentElement.querySelector('span') : null;
+          var text = labelEl ? labelEl.textContent.trim() : b.value;
+          if (text) selectedScenarios.push(text);
+          b.value.split(',').forEach(function (k) { score[k] = (score[k] || 0) + 1; });
+        }
+      });
       var keys = Object.keys(score).sort(function (a, b) { return score[b] - score[a]; });
       list.innerHTML = '';
+      var recommendedNames = [];
+      var seenNames = {};
+
       keys.forEach(function (k) {
-        var n = names[k], li = document.createElement('li');
+        var n = names[k];
+        if (!n) return;
+        var solName = n[0];
+        if (!seenNames[solName]) {
+          seenNames[solName] = true;
+          recommendedNames.push(solName);
+        }
+        var li = document.createElement('li');
         li.innerHTML = '<img src="img/ic-' + n[2] + '-w.png" alt="" width="38" height="38"><span>' + n[0] + '<small>' + n[1] + '</small></span>';
         list.appendChild(li);
       });
-      empty.hidden = keys.length > 0; cta.hidden = keys.length === 0;
+
+      empty.hidden = keys.length > 0;
+      cta.hidden = keys.length === 0;
       document.querySelectorAll('.svc[data-s]').forEach(function (c) { c.classList.toggle('rec', !!score[c.dataset.s]); });
+
+      // Persiste no estado global compartilhado
+      AppState.save(selectedScenarios, recommendedNames);
     }
+
+    // Restaura estado inicial se houver no sessionStorage
+    var initial = AppState.load();
+    if (initial.scenarios && initial.scenarios.length > 0) {
+      boxes.forEach(function (b) {
+        var labelEl = b.parentElement ? b.parentElement.querySelector('span') : null;
+        var text = labelEl ? labelEl.textContent.trim() : b.value;
+        if (text && initial.scenarios.indexOf(text) !== -1) {
+          b.checked = true;
+        }
+      });
+      update();
+    }
+
     boxes.forEach(function (b) { b.addEventListener('change', update); });
+
+    // Ação do botão "Conversar sobre o meu cenário"
+    if (cta) {
+      cta.addEventListener('click', function () {
+        var inputNome = document.querySelector('#form input[name=nome]');
+        if (inputNome) {
+          setTimeout(function () { inputNome.focus(); }, 400);
+        }
+      });
+    }
   })();
 
   // formulario: abre o e-mail do cliente (sem back-end)
@@ -121,8 +208,44 @@
     if (!nome || !/^\S+@\S+\.\S+$/.test(email)) { msg.textContent = 'Informe seu nome e um e-mail válido.'; msg.className = 'fmsg err'; return; }
     var to = CFG.email || '';
     if (!to || to.charAt(0) === '[') { msg.textContent = 'Obrigado! O canal de e-mail da NeoFlip ainda está sendo configurado; tente novamente em breve.'; return; }
-    var body = 'Nome: ' + nome + '\nEmpresa: ' + (f.get('empresa') || '') + '\nE-mail: ' + email + '\n\n' + (f.get('msg') || '');
-    window.location.href = 'mailto:' + to + '?subject=' + encodeURIComponent('Demonstração NeoFlip') + '&body=' + encodeURIComponent(body);
-    msg.textContent = 'Abrindo o seu aplicativo de e-mail para concluir o envio.';
+
+    var empresa = (f.get('empresa') || '').trim();
+    var userMsg = (f.get('msg') || '').trim();
+    var state = AppState.get();
+
+    // Composição estruturada do corpo do e-mail
+    var parts = [];
+    parts.push('Nome: ' + nome);
+    if (empresa) parts.push('Empresa: ' + empresa);
+    parts.push('E-mail: ' + email);
+
+    // Se houver cenários marcados pelo cliente, insere o bloco estruturado
+    if (state.scenarios && state.scenarios.length > 0) {
+      parts.push('');
+      parts.push('--------------------------------------------------');
+      parts.push('Cenário selecionado pelo cliente:');
+      parts.push('');
+      state.scenarios.forEach(function (sc) {
+        parts.push('✅ ' + sc);
+      });
+      parts.push('--------------------------------------------------');
+      if (state.recommendations && state.recommendations.length > 0) {
+        parts.push('Recomendações apresentadas:');
+        parts.push('');
+        state.recommendations.forEach(function (rec) {
+          parts.push('- ' + rec);
+        });
+        parts.push('--------------------------------------------------');
+      }
+    }
+
+    parts.push('');
+    parts.push('Mensagem:');
+    parts.push(userMsg || '(Solicitação de demonstração e conversa de escopo enviada pelo site)');
+
+    var body = parts.join('\n');
+    var subject = 'Demonstração NeoFlip' + (empresa ? ' - ' + empresa : '');
+    window.location.href = 'mailto:' + to + '?subject=' + encodeURIComponent(subject) + '&body=' + encodeURIComponent(body);
+    msg.textContent = 'Abrindo o seu aplicativo de e-mail com os dados e cenários selecionados para concluir o envio.';
   });
 })();
