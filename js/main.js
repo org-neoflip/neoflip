@@ -86,7 +86,15 @@
 
   // seletor de necessidade
   (function () {
-    var names = { finops: ['FinOps Performance', 'Gestão de FinOps em empresas', 'finops'], strategy: ['Cloud Strategy', 'Plano estratégico de cloud corporativa', 'strategy'], ccoe: ['CCoE Launchpad', 'Estruturação do Cloud Center of Excellence', 'ccoe'], resilience: ['Resilience by Design', 'Modelo de resiliência aplicacional', 'resilience'], okr: ['OKR & KPI Drive', 'Gestão ágil por indicadores', 'okr'], platform: ['NeoFlip FinOps Platform', 'Plataforma SaaS de FinOps multicloud (demo)', 'platform'] };
+    var names = {
+      finops: ['FinOps Performance', 'Gestão de FinOps em empresas', 'finops'],
+      strategy: ['Cloud Strategy', 'Plano estratégico de cloud corporativa', 'strategy'],
+      cyber: ['Cyber Defense & AppSec', 'Segurança corporativa e aplicacional', 'lock'],
+      ccoe: ['CCoE & Governança Ágil', 'Estruturação de CCoE e gestão por OKRs', 'ccoe'],
+      resilience: ['Resilience by Design', 'Continuidade e resiliência cibernética', 'resilience'],
+      okr: ['CCoE & Governança Ágil', 'Gestão ágil por indicadores', 'okr'],
+      platform: ['NeoFlip FinOps Platform', 'Plataforma SaaS de FinOps multicloud (demo)', 'platform']
+    };
     var boxes = document.querySelectorAll('.opts input'), list = document.getElementById('resList'), empty = document.getElementById('resEmpty'), cta = document.getElementById('resCta');
     if (!boxes.length) return;
     function update() {
