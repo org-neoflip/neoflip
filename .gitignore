@@ -1,2 +1,5 @@
 /cases/simpar/
 .wrangler/
+
+.env
+.claude/settings.local.json
