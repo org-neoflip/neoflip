@@ -1,15 +1,15 @@
 {
   "$schema": "https://json.schemastore.org/claude-code-settings.json",
   "extraKnownMarketplaces": {
-    "neoflip-engineering": {
+    "neoflip-marketplace": {
       "source": {
         "source": "github",
-        "repo": "org-neoflip/neoflip-engineering-standards"
+        "repo": "org-neoflip/neoflip-framework"
       }
     }
   },
   "enabledPlugins": {
-    "neoflip-standards@neoflip-engineering": true
+    "neoflip@neoflip-marketplace": true
   },
   "permissions": {
     "deny": [
