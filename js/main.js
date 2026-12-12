@@ -38,17 +38,19 @@
   var cio = 'IntersectionObserver' in window ? new IntersectionObserver(function (es) { es.forEach(function (e) { if (e.isIntersecting) { count(e.target); cio.unobserve(e.target); } }); }, { threshold: 0.6 }) : null;
   document.querySelectorAll('[data-count]').forEach(function (el) { cio ? cio.observe(el) : (el.textContent = el.dataset.count); });
 
-  // abas da plataforma
-  var tabs = document.querySelectorAll('.tabs [role=tab]'), panels = document.querySelectorAll('.panel');
-  function select(name) {
-    tabs.forEach(function (t) { t.setAttribute('aria-selected', t.dataset.tab === name); });
-    panels.forEach(function (p) { p.classList.toggle('on', p.id === 'p-' + name); });
-  }
-  tabs.forEach(function (t, i) {
-    t.addEventListener('click', function () { select(t.dataset.tab); });
-    t.addEventListener('keydown', function (e) {
-      var n = e.key === 'ArrowRight' ? i + 1 : e.key === 'ArrowLeft' ? i - 1 : null;
-      if (n === null) return; n = (n + tabs.length) % tabs.length; tabs[n].focus(); select(tabs[n].dataset.tab);
+  // abas das plataformas: cada bloco .prod tem o seu grupo independente
+  document.querySelectorAll('.prod').forEach(function (prod) {
+    var tabs = prod.querySelectorAll('.tabs [role=tab]'), panels = prod.querySelectorAll('.panel');
+    function select(name) {
+      tabs.forEach(function (t) { t.setAttribute('aria-selected', t.dataset.tab === name); });
+      panels.forEach(function (p) { p.classList.toggle('on', p.id === 'p-' + name); });
+    }
+    tabs.forEach(function (t, i) {
+      t.addEventListener('click', function () { select(t.dataset.tab); });
+      t.addEventListener('keydown', function (e) {
+        var n = e.key === 'ArrowRight' ? i + 1 : e.key === 'ArrowLeft' ? i - 1 : null;
+        if (n === null) return; n = (n + tabs.length) % tabs.length; tabs[n].focus(); select(tabs[n].dataset.tab);
+      });
     });
   });
 
@@ -132,7 +134,7 @@
       ccoe: ['CCoE & Governança Ágil', 'Estruturação de CCoE e gestão por OKRs', 'ccoe'],
       resilience: ['Resilience by Design', 'Continuidade e resiliência cibernética', 'resilience'],
       okr: ['CCoE & Governança Ágil', 'Gestão ágil por indicadores', 'okr'],
-      platform: ['NeoFlip FinOps Platform', 'Plataforma SaaS de FinOps multicloud (demo)', 'platform']
+      platform: ['FlipOps & FlipGuard', 'Plataformas SaaS de FinOps e GRC (demo)', 'platform']
     };
     var boxes = document.querySelectorAll('.opts input'), list = document.getElementById('resList'), empty = document.getElementById('resEmpty'), cta = document.getElementById('resCta');
     if (!boxes.length) return;

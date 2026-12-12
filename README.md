@@ -1,6 +1,6 @@
 # NeoFlip
 
-Site institucional da NeoFlip: consultoria estratégica de cloud, FinOps e governança, e plataforma SaaS de FinOps multicloud, para empresas de qualquer porte e com uma ou várias clouds.
+Site institucional da NeoFlip: consultoria estratégica de cloud, FinOps e governança, e as plataformas SaaS próprias FlipOps (FinOps multicloud) e FlipGuard (GRC e segurança da informação), para empresas de qualquer porte e com uma ou várias clouds.
 
 > Turning technology into value
 
@@ -29,8 +29,8 @@ Edite `js/config.js` (e-mail, telefone, LinkedIn). Enquanto os valores estiverem
 
 ## Observações de conteúdo
 
-- As telas da plataforma são da demonstração, com **dados simulados**; a plataforma está em desenvolvimento.
-- As telas da plataforma vêm de uma demonstração com um grupo fictício ("Grupo Exemplo"); o site é genérico e não cita clientes.
+- As telas das plataformas FlipOps e FlipGuard são das demonstrações, com **dados simulados**; as duas estão em desenvolvimento.
+- As telas do FlipOps vêm de uma demonstração com um grupo fictício ("Grupo Exemplo") e as do FlipGuard, de uma organização fictícia ("NeoFlip demo"); o site é genérico e não cita clientes. Produtos internos (NeoFlip Hub, neoflip-framework) não aparecem no site.
 - As marcas de terceiros citadas pertencem aos respectivos titulares e a menção não indica parceria.
 
 ## Publicação
