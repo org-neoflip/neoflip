@@ -15,7 +15,7 @@ Arquivo GERADO de `normas/regras-essenciais.md` do repositório de standards: n�
 4. **Backend:** Python 3.12 e FastAPI (`normas/stack-python-api.md`). SQL sempre parametrizado.
 5. **Banco e multi-tenant:** PostgreSQL com `org_id` em toda tabela de negócio e RLS (`normas/dados-multitenancy.md`).
 6. **Segurança e identidade:** `normas/seguranca-guardrails.md` e `normas/seguranca-identidade.md` (RBAC por `require`, CSRF em escrita, auditoria de escrita).
-7. **Frontend:** React, TypeScript e Vite; design system `@neoflip/ui`; MUI congelado, nada novo em MUI (`normas/stack-react-web.md`).
+7. **Frontend:** React, TypeScript e Vite; design system `@org-neoflip/ui` e gráficos `@org-neoflip/charts`; nunca importe `@mui/*`, `@emotion/*` nem `recharts` direto, e nenhuma cor hex em tela; o build do produto deve ter uma guarda que falhe nisso (`normas/stack-react-web.md`).
 8. **Design system:** cores, espaços e raios só por token; temas Automático, Claro e Escuro; WCAG 2.2 AA; ícones só Lucide; vidro só em navegação e camadas flutuantes (`normas/design-system/regras.md` e `tokens.json`).
 9. **Idioma:** código em inglês; interface e documentação em português. Todo `.md` leva a linha de confidencialidade da NeoFlip.
 10. **Entrega:** implantação e portabilidade conforme `normas/entrega-aws.md`.
