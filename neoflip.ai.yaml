@@ -1,0 +1,19 @@
+# Manifesto do site institucional (schema de ativos do ecossistema NeoFlip)
+version: 1
+assets:
+  - slug: neoflip-site
+    type: app
+    name: neoflip — site institucional
+    description: Portal web externo da NeoFlip e porta de entrada do mercado, com páginas estáticas e workers de borda
+    owner: adriano
+    team: plataforma
+    status: producao
+    tags: [site, institucional, publico]
+    data_classification: publico
+    metadata:
+      audience: publico
+      application_kind: site_institucional
+      stack: HTML/CSS/JS estático + Cloudflare Workers
+      environment: prod
+      url: "https://neoflip.com.br"
+      deploy: GitHub Pages + Cloudflare Workers
