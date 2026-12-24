@@ -4,7 +4,7 @@ assets:
   - slug: neoflip-site
     type: app
     name: neoflip — site institucional
-    description: Portal web externo da NeoFlip e porta de entrada do mercado, com páginas estáticas e workers de borda
+    description: Portal web externo da NeoFlip e porta de entrada do mercado, com páginas estáticas
     owner: adriano
     team: plataforma
     status: producao
@@ -13,7 +13,7 @@ assets:
     metadata:
       audience: publico
       application_kind: site_institucional
-      stack: HTML/CSS/JS estático + Cloudflare Workers
+      stack: HTML/CSS/JS estático
       environment: prod
       url: "https://neoflip.com.br"
-      deploy: GitHub Pages + Cloudflare Workers
+      deploy: GitHub Pages atrás de Cloudflare DNS/proxy
