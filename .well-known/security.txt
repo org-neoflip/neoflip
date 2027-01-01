@@ -1,0 +1,7 @@
+# Canal de divulgação de vulnerabilidades da NeoFlip (RFC 9116).
+# Achou uma vulnerabilidade? Escreva para o contato abaixo com a descrição,
+# os passos de reprodução e o impacto. Respondemos em até 3 dias úteis.
+Contact: mailto:contato@neoflip.com.br
+Expires: 2027-12-31T23:59:59.000-03:00
+Preferred-Languages: pt, en
+Canonical: https://neoflip.com.br/.well-known/security.txt
