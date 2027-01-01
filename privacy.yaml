@@ -5,7 +5,7 @@ versao: 1
 categorias:
   - nome: contato comercial pelo formulário do site
     titulares: visitantes que enviam mensagem pelo formulário de contato
-    campos: [nome, email, empresa, mensagem, cenários marcados no seletor]
+    campos: [nome, email, empresa, mensagem, cenários marcados no seletor, recomendações de produto apresentadas ao titular a partir desses cenários]
     base_legal: execucao-de-contrato
     retencao: enquanto durar a conversa e o relacionamento comercial dela resultante
     retencao_max_dias: null
@@ -19,7 +19,7 @@ categorias:
   - nome: logs operacionais de infraestrutura de hospedagem
     titulares: todos os visitantes do site
     campos: [endereço IP, metadados técnicos da conexão, data/hora, caminho acessado]
-    base_legal: legitimo-interesse
+    base_legal: interesse-legitimo
     retencao: conforme as políticas das operadoras de hospedagem
     retencao_max_dias: null
     observacao: >-
