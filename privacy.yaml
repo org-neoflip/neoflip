@@ -1,0 +1,30 @@
+# Inventário de dados pessoais do site institucional neoflip.com.br.
+# Rascunho gerado por IA, sem revisão jurídica — pendente validação.
+# Formato e vocabulário: normas/privacidade.md do neoflip-engineering-standards.
+versao: 1
+categorias:
+  - nome: contato comercial pelo formulário do site
+    titulares: visitantes que enviam mensagem pelo formulário de contato
+    campos: [nome, email, empresa, mensagem, cenários marcados no seletor, recomendações de produto apresentadas ao titular a partir desses cenários]
+    base_legal: execucao-de-contrato
+    retencao: enquanto durar a conversa e o relacionamento comercial dela resultante
+    retencao_max_dias: null
+    observacao: >-
+      O formulário é mailto: os dados trafegam pelo cliente de e-mail do próprio
+      titular e chegam como e-mail a contato@neoflip.com.br; o site não envia nada
+      a servidores da NeoFlip nem usa cookies de rastreamento ou analytics.
+      Base complementar: legítimo interesse (responder solicitações e manter o
+      histórico da conversa). A operadora de e-mail da NeoFlip (Zoho Mail) trata
+      e armazena as mensagens como operadora estritamente necessária.
+  - nome: logs operacionais de infraestrutura de hospedagem
+    titulares: todos os visitantes do site
+    campos: [endereço IP, metadados técnicos da conexão, data/hora, caminho acessado]
+    base_legal: interesse-legitimo
+    retencao: conforme as políticas das operadoras de hospedagem
+    retencao_max_dias: null
+    observacao: >-
+      Inerente à entrega de qualquer site: os dados de conexão passam pelas
+      operadoras que servem as páginas (GitHub Pages atrás da rede Cloudflare),
+      que podem registrá-los em logs próprios. A NeoFlip não acessa nem recebe
+      esses logs; a retenção e os detalhes são regidos pelas políticas das
+      operadoras — revisão jurídica pendente abrange este ponto.
