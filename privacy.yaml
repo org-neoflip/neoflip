@@ -1,0 +1,17 @@
+# Inventário de dados pessoais do site institucional neoflip.com.br.
+# Rascunho gerado por IA, sem revisão jurídica — pendente validação.
+# Formato e vocabulário: normas/privacidade.md do neoflip-engineering-standards.
+versao: 1
+categorias:
+  - nome: contato comercial pelo formulário do site
+    titulares: visitantes que enviam mensagem pelo formulário de contato
+    campos: [nome, email, empresa, mensagem, cenários marcados no seletor]
+    base_legal: execucao-de-contrato
+    retencao: enquanto durar a conversa e o relacionamento comercial dela resultante
+    retencao_max_dias: null
+    observacao: >-
+      O formulário é mailto: os dados trafegam pelo cliente de e-mail do próprio
+      titular e chegam como e-mail a contato@neoflip.com.br; o site não envia nada
+      a servidores da NeoFlip nem usa cookies de rastreamento ou analytics.
+      Base complementar: legítimo interesse (responder solicitações e manter o
+      histórico da conversa).

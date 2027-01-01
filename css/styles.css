@@ -205,6 +205,8 @@ h1,h2,h3{font-family:'Sora','Inter',system-ui,sans-serif;line-height:1.1;letter-
 .form input,.form textarea{display:block;width:100%;margin-top:7px;background:rgba(255,255,255,.06);border:1.5px solid rgba(255,255,255,.2);border-radius:14px;padding:13px 16px;color:#fff;font:inherit;transition:border-color .2s,background .2s}
 .form input:focus,.form textarea:focus{outline:0;border-color:var(--teal);background:rgba(255,255,255,.1)}
 .fmsg{margin-top:14px;font-size:.92rem;color:var(--ice);min-height:1.4em}
+.fnote{color:var(--mut);font-size:.82rem;margin-top:12px;line-height:1.45}
+.fnote a{color:var(--teal);text-decoration:underline}
 .fmsg.err{color:#ffb4a8}
 
 /* rodape */

@@ -204,6 +204,7 @@
 
   // formulario: abre o e-mail do cliente (sem back-end)
   var form = document.getElementById('form'), msg = document.getElementById('fmsg');
+  if (!form) return;
   form.addEventListener('submit', function (e) {
     e.preventDefault(); msg.className = 'fmsg';
     var f = new FormData(form), nome = (f.get('nome') || '').trim(), email = (f.get('email') || '').trim();
