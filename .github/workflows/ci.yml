@@ -1,0 +1,152 @@
+name: ci
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+# Validações estáticas e de servir o site — o deploy para produção (Pages) sai da main,
+# então este workflow é a única linha de defesa antes do ar. Leve por desenho: sem build,
+# sem dependências npm, python e node já existem no runner.
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@08c6903cd8c0fde910a37f88322edcfb5dd907a8 # v5.0.0
+
+      - name: Estrutura de HTML balanceada (parse estrito)
+        run: |
+          python3 - <<'PYEOF'
+          import sys
+          from html.parser import HTMLParser
+          from pathlib import Path
+
+          VOID = {"meta", "link", "img", "input", "br", "hr", "source", "canvas", "area",
+                  "base", "col", "embed", "track", "wbr"}
+
+          class Checker(HTMLParser):
+              def __init__(self):
+                  super().__init__()
+                  self.stack = []
+                  self.errors = []
+
+              def handle_starttag(self, tag, attrs):
+                  if tag not in VOID:
+                      self.stack.append((tag, self.getpos()))
+
+              def handle_endtag(self, tag):
+                  if tag in VOID:
+                      return
+                  if self.stack and self.stack[-1][0] == tag:
+                      self.stack.pop()
+                  elif tag in [t for t, _ in self.stack]:
+                      while self.stack and self.stack[-1][0] != tag:
+                          t, pos = self.stack.pop()
+                          self.errors.append(f"<{t}> aberta em {pos} nunca fechada")
+                      self.stack.pop()
+                  else:
+                      self.errors.append(f"</{tag}> sem abertura em {self.getpos()}")
+
+          failed = False
+          for html in sorted(Path(".").glob("*.html")):
+              c = Checker()
+              c.feed(html.read_text(encoding="utf-8"))
+              leftover = [f"<{t}> aberta em {p} nunca fechada" for t, p in c.stack if t != "html"]
+              errs = c.errors + leftover
+              if errs:
+                  failed = True
+                  print(f"::error file={html}::" + "; ".join(errs[:5]))
+              else:
+                  print(f"{html}: estrutura ok")
+          sys.exit(1 if failed else 0)
+          PYEOF
+
+      - name: XML e YAML válidos
+        run: |
+          python3 - <<'PYEOF'
+          import sys
+          import xml.etree.ElementTree as ET
+          from pathlib import Path
+
+          failed = False
+          for xml in sorted(Path(".").glob("*.xml")):
+              try:
+                  ET.parse(xml)
+                  print(f"{xml}: XML válido")
+              except Exception as exc:
+                  failed = True
+                  print(f"::error file={xml}::{exc}")
+          yaml_file = Path("privacy.yaml")
+          if yaml_file.exists():
+              try:
+                  import yaml  # type: ignore
+              except ImportError:
+                  yaml = None
+              if yaml:
+                  try:
+                      yaml.safe_load(yaml_file.read_text(encoding="utf-8"))
+                      print("privacy.yaml: YAML válido")
+                  except Exception as exc:
+                      failed = True
+                      print(f"::error file=privacy.yaml::{exc}")
+              else:
+                  # sem pyyaml no runner base: validação mínima de indentação/tabulação
+                  bad = [n for n, line in enumerate(yaml_file.read_text().splitlines(), 1) if "\t" in line]
+                  if bad:
+                      failed = True
+                      print(f"::error file=privacy.yaml::tabulação nas linhas {bad}")
+                  else:
+                      print("privacy.yaml: validação mínima (sem pyyaml) ok")
+          sys.exit(1 if failed else 0)
+          PYEOF
+
+      - name: JS com sintaxe válida
+        run: |
+          st=0
+          for f in js/*.js; do
+            [ -e "$f" ] || continue
+            node --check "$f" && echo "$f: sintaxe ok" || { echo "::error file=$f::sintaxe inválida"; st=1; }
+          done
+          exit $st
+
+      - name: Serve o site e verifica 200 das páginas e recursos internos
+        run: |
+          python3 -m http.server 8099 --directory . >/dev/null 2>&1 &
+          SERVER=$!
+          sleep 1
+          st=0
+          # páginas principais e recursos de borda
+          for path in / /privacidade.html /sitemap.xml /robots.txt /.well-known/security.txt /css/styles.css /js/main.js; do
+            [ -e ".${path}" ] || [ "$path" = "/" ] || continue
+            code=$(curl -s -o /dev/null -w "%{http_code}" "http://localhost:8099${path}")
+            if [ "$code" = 200 ]; then echo "$path: $code"; else echo "::error::$path respondeu $code"; st=1; fi
+          done
+          # referências internas src/href existem no disco
+          python3 - <<'PYEOF'
+          import re
+          import sys
+          from pathlib import Path
+
+          missing = []
+          for html in sorted(Path(".").glob("*.html")):
+              for attr in re.findall(r'(?:src|href)="([^"#]+)"', html.read_text(encoding="utf-8")):
+                  if attr.startswith(("http", "mailto:", "tel:", "/", "data:")):
+                      if attr.startswith("/.well-known") or attr in ("/privacidade.html",):
+                          target = Path("." + attr.split("?")[0])
+                      else:
+                          continue
+                  else:
+                      target = Path(attr.split("?")[0])
+                  if not target.exists():
+                      missing.append(f"{html}: {attr}")
+          if missing:
+              for m in missing[:10]:
+                  print(f"::error::referência interna quebrada: {m}")
+              sys.exit(1)
+          print("referências internas ok")
+          PYEOF
+          [ $? -eq 0 ] || st=1
+          kill $SERVER 2>/dev/null
+          exit $st
