@@ -5,6 +5,9 @@ on:
   push:
     branches: [main]
 
+permissions:
+  contents: read
+
 # Validações estáticas e de servir o site — o deploy para produção (Pages) sai da main,
 # então este workflow é a única linha de defesa antes do ar. Leve por desenho: sem build,
 # sem dependências npm, python e node já existem no runner.
@@ -23,7 +26,7 @@ jobs:
           from html.parser import HTMLParser
           from pathlib import Path
 
-          VOID = {"meta", "link", "img", "input", "br", "hr", "source", "canvas", "area",
+          VOID = {"meta", "link", "img", "input", "br", "hr", "source", "area",
                   "base", "col", "embed", "track", "wbr"}
 
           class Checker(HTMLParser):
@@ -78,27 +81,17 @@ jobs:
               except Exception as exc:
                   failed = True
                   print(f"::error file={xml}::{exc}")
+          import subprocess
+          subprocess.run(["pip", "install", "--quiet", "pyyaml"], check=True)
           yaml_file = Path("privacy.yaml")
           if yaml_file.exists():
+              import yaml  # type: ignore
               try:
-                  import yaml  # type: ignore
-              except ImportError:
-                  yaml = None
-              if yaml:
-                  try:
-                      yaml.safe_load(yaml_file.read_text(encoding="utf-8"))
-                      print("privacy.yaml: YAML válido")
-                  except Exception as exc:
-                      failed = True
-                      print(f"::error file=privacy.yaml::{exc}")
-              else:
-                  # sem pyyaml no runner base: validação mínima de indentação/tabulação
-                  bad = [n for n, line in enumerate(yaml_file.read_text().splitlines(), 1) if "\t" in line]
-                  if bad:
-                      failed = True
-                      print(f"::error file=privacy.yaml::tabulação nas linhas {bad}")
-                  else:
-                      print("privacy.yaml: validação mínima (sem pyyaml) ok")
+                  yaml.safe_load(yaml_file.read_text(encoding="utf-8"))
+                  print("privacy.yaml: YAML válido")
+              except Exception as exc:
+                  failed = True
+                  print(f"::error file=privacy.yaml::{exc}")
           sys.exit(1 if failed else 0)
           PYEOF
 
