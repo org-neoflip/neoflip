@@ -12,10 +12,24 @@ categorias:
     observacao: >-
       O formulário é mailto: os dados trafegam pelo cliente de e-mail do próprio
       titular e chegam como e-mail a contato@neoflip.com.br; o site não envia nada
-      a servidores da NeoFlip nem usa cookies de rastreamento ou analytics.
+      a servidores da NeoFlip nem usa cookies de rastreamento.
       Base complementar: legítimo interesse (responder solicitações e manter o
       histórico da conversa). A operadora de e-mail da NeoFlip (Zoho Mail) trata
       e armazena as mensagens como operadora estritamente necessária.
+  - nome: métricas de desempenho de navegação (Cloudflare Web Analytics)
+    titulares: todos os visitantes do site
+    campos: [tempo de carregamento das páginas, Core Web Vitals, página acessada, data/hora — coletados pelo beacon JavaScript da Cloudflare; o endereço IP trafega na conexão como em qualquer requisição, mas a NeoFlip recebe apenas estatística agregada]
+    base_legal: interesse-legitimo
+    retencao: conforme a política de retenção da Cloudflare para Web Analytics
+    retencao_max_dias: null
+    observacao: >-
+      Medição de performance sem cookies e sem rastreamento individual entre
+      sites, injetada na borda pela Cloudflare (script servido de
+      static.cloudflareinsights.com; dados enviados ao endpoint /cdn-cgi/rum do
+      próprio domínio). A NeoFlip acessa apenas relatórios agregados no painel.
+      Finalidade exclusiva: operar e melhorar o desempenho do site. A CSP do
+      site foi ajustada para permitir estritamente os dois domínios envolvidos.
+      Ativado por decisão do JP em 01/01/2027 (pacote item 04, opção A).
   - nome: logs operacionais de infraestrutura de hospedagem
     titulares: todos os visitantes do site
     campos: [endereço IP, metadados técnicos da conexão, data/hora, caminho acessado]
