@@ -1,4 +1,11 @@
-name: ci
+# Proposito: portão de PR e push na main do site estático — valida HTML balanceado,
+#   XML/YAML, sintaxe JS, serve o site localmente e confere páginas/recursos internos
+# Gatilhos: pull_request e push na main
+# Secrets: nenhum
+# Custo: baixo — validações estáticas e um servidor HTTP local efêmero, sem build nem npm
+# Perigos: nenhum
+#
+name: CI — validação do site estático [PR+push]
 
 on:
   pull_request:
